@@ -6,11 +6,10 @@ Claude appends an entry at the end of each session (`/wrap-up`).
 
 ### YYYY-MM-DD · Module N · Session A/B/C
 - **Built:** 
+- **Key decisions:** 
 - **Concepts learned:** 
-- **What confused me (and the clarification):** 
-- **Open questions:** 
 - **Tests:** passing / failing (which)
-- **Interview talking point, in my words:** 
+- **Interview talking point:** 
 - **Next session starts with:** 
 
 ---
@@ -35,12 +34,34 @@ Claude appends an entry at the end of each session (`/wrap-up`).
   - `.csproj` ≈ `package.json` + `tsconfig.json`: `TargetFramework`, `ImplicitUsings`, `Nullable` (≈ `strictNullChecks`). `restore` ≈ `npm install`, using a global NuGet cache.
   - Top-level statements: `Program.cs` can be a single line.
   - Build output: `.dll` = my code as IL; `.exe` = Windows launcher; `.pdb` ≈ source maps. C# → IL at build time, JIT → machine code at run time, so the same `.dll` runs on Linux (`dotnet App.dll`).
-- **What confused me (and the clarification):** Zarif: "tiada". Mentor note: the npm/execution-policy step had too much text at once. It was split into three short steps, and from now on explanations are in Bahasa Malaysia with English technical terms.
-- **Open questions:**
-  - Why must `dotnet-ef` match the EF Core major version? (Answered "tak pasti" today: revisit at the start of Module 1.)
 - **Tests:** none yet. There are no projects in the repo; Module 1 adds the first xUnit projects.
-- **Interview talking point, in my words:** "Docker kat Windows perlukan WSL2 kerana docker jalan atas linux."
-  - Fuller version to practise saying: "The SQL Server image is a Linux container, and Linux containers need a Linux kernel. WSL2 runs a real Linux kernel in a lightweight VM, and Docker Desktop runs its engine there. You can see it in `docker version`: the client is `windows/amd64` and the server is `linux/amd64`."
-- **Next session starts with:** Module 1 warm-up (DI lifetimes, `DbContext`, migrations), then Task 1: create the solution. Recap question first: why did we pin `dotnet-ef` to 10?
+- **Interview talking point:** "The SQL Server image is a Linux container, and Linux containers need a Linux kernel. WSL2 runs a real Linux kernel in a lightweight VM, and Docker Desktop runs its engine there. You can see it in `docker version`: the client is `windows/amd64` and the server is `linux/amd64`."
+- **Next session starts with:** Module 1, Task 1: create the solution.
+
+---
+
+### 2026-12-25 · Module 1 · Session A
+- **Built:** Task 1, the solution scaffold, on branch `feat/m01-foundation`:
+  - `Giliran.slnx` with `src/` (Api, Application, Domain, Infrastructure) and `tests/` (UnitTests, IntegrationTests)
+  - Project references: Api → Application, Infrastructure; Application → Domain; Infrastructure → Application, Domain; UnitTests → Domain; IntegrationTests → Api
+  - `Directory.Build.props` sets `Nullable`, `ImplicitUsings` and `TreatWarningsAsErrors` for every project
+  - `.gitignore` (`dotnet new gitignore`) and `.editorconfig` (`dotnet new editorconfig`)
+  - `dotnet build` passes with 0 warnings, and `dotnet format --verify-no-changes` passes
+- **Key decisions:**
+  - **Minimal APIs, not controllers.** It's the .NET 10 template default, recommended for new projects, and close to Express. Endpoints will be grouped in one file per feature.
+  - **xUnit v3** via `dotnet new xunit3 --test-runner vstest`. The built-in `xunit` template still ships xUnit v2 (last release January 2025). VSTest, because the MTP default needs a `global.json` opt-in before `dotnet test` works on .NET 10.
+  - **`.editorconfig`: `insert_final_newline = true`.** The template's `false` conflicts with Microsoft's own project templates.
+  - The learning log stays in the repo, with important points only.
+- **Concepts learned:**
+  - A solution is just a list of projects (`dotnet sln add`). Dependencies live in each `.csproj` as `<ProjectReference>`. A project missing from the solution is silently skipped by `dotnet build` and `dotnet test`.
+  - The compiler enforces the layering: Domain references nothing, and a Domain → Infrastructure reference would be circular and break the build. MSBuild builds in dependency order (Domain first, IntegrationTests last).
+  - `Microsoft.NET.Sdk.Web` brings in ASP.NET Core as a shared framework. `Program.cs` has two phases: register services before `Build()`, then middleware and endpoints after it. `app.Run()` starts Kestrel, because the app is the web server.
+  - `ImplicitUsings` generates `global using` lines in `obj/`. `Nullable` ≈ TypeScript `strictNullChecks`, and EF Core reads `?` to decide between `NULL` and `NOT NULL` columns.
+  - CS8618 (non-nullable property never set) can be fixed with `?`, `required`, or a constructor or default value. Each one is a design decision, not just a way to silence the error.
+  - Templates freeze package versions at SDK release time, so check NuGet (xUnit v2 vs v3; `Microsoft.AspNetCore.Mvc.Testing` is already 11.x, so pin 10.x in Module 3).
+  - Git: fast-forward merge; `.gitignore` only affects untracked files (`git rm --cached` stops tracking); `git reset HEAD~2` keeps the changes, while `--hard` destroys them.
+- **Tests:** 2 passing (the template sample tests in UnitTests and IntegrationTests).
+- **Interview talking point:** "I split the solution into Domain, Application, Infrastructure and Api projects. The project references enforce the dependency rule at compile time: Domain references nothing, so business rules like the ticket state machine can be unit-tested without a database."
+- **Next session starts with:** Module 1 Task 2 (Docker Compose + SQL Server 2025, with the SA password in a git-ignored `.env`), then Task 3: draw the ticket state machine in text before writing any entity. Quick recap first: why `dotnet-ef` is pinned to version 10.
 
 ---
