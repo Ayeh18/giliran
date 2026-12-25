@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Giliran.Api/Giliran.Api.csproj" />
+    <Project Path="src/Giliran.Application/Giliran.Application.csproj" />
+    <Project Path="src/Giliran.Domain/Giliran.Domain.csproj" />
+    <Project Path="src/Giliran.Infrastructure/Giliran.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Giliran.IntegrationTests/Giliran.IntegrationTests.csproj" />
+    <Project Path="tests/Giliran.UnitTests/Giliran.UnitTests.csproj" />
+  </Folder>
+</Solution>
